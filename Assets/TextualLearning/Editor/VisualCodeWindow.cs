@@ -6,6 +6,7 @@ using UnityEngine.UIElements;
 using System;
 using System.Globalization;
 using System.Collections.Generic;
+using UnityEngine.Profiling;
 
 public class VisualCodeWindow : EditorWindow
 {
@@ -53,8 +54,14 @@ public class VisualCodeWindow : EditorWindow
         result.enableRichText = true;
         rootVisualElement.Add(result);
 
-        rootVisualElement.schedule.Execute(() => ReadGraph(graphAsset)).Every(500); // actualiza el texto cada medio segundo
+        Profiler.BeginSample("Textual Learning: de nodos a texto");
+        rootVisualElement.schedule.Execute(() =>
+        {
+            Profiler.BeginSample("Textual Learning: de nodos a texto");
+            ReadGraph(graphAsset);
+            Profiler.EndSample();
 
+        }).Every(500); // actualiza el texto cada medio segundo
     }
 
     private void ReadGraph(ScriptGraphAsset graphAsset) //creamos el metodo que le los nodos
