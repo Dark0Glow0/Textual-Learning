@@ -20,7 +20,7 @@ public class VisualCodeWindow : EditorWindow
     private const string Green = "#B5CEA8";   // Números
         
 
-    [MenuItem("Window/Textual Learning/Textual Window")] // Creamos la ruta que tendra la ventana
+    [MenuItem("Window/Textual Learning/Textual Window")] // Creamos la ruta que tendrá la ventana
     static void ShowWindow() //Creamos la ventana
     {
         VisualCodeWindow ventana = GetWindow<VisualCodeWindow>(); // Le devolvemos la ventana que abre para guardarla como una variable
@@ -32,7 +32,7 @@ public class VisualCodeWindow : EditorWindow
         ObjectField graph = new ObjectField("Graph"); // Creamos un campo de interfaz que acepte un objeto dentro de la ventana
         graph.objectType = typeof(ScriptGraphAsset); // Aquí decimos que la variable tiene que ser de tipo ScriptGraphAsset que es un grafro
 
-        // Con esto le dejamos un recado para que cuando lo cambie ejecute la accion dada
+        // Con esto le dejamos un recado para que cuando lo cambie ejecute la acción dada
         graph.RegisterValueChangedCallback(evt => {graphAsset = evt.newValue as ScriptGraphAsset; ReadGraph(graphAsset);});
         graph.SetValueWithoutNotify(graphAsset);
         graph.style.marginTop = 7;
@@ -40,7 +40,7 @@ public class VisualCodeWindow : EditorWindow
         graph.style.marginRight = 3;
         rootVisualElement.Add(graph); // Y lo añadimos a nuestra ventana
 
-        // Aqui agarramos nuestra variable result y le damos el estilo que tendra en la ventana y por ultimo lo añadimos
+        // Aquí agarramos nuestra variable result y le damos el estilo que tendrá en la ventana y por último lo añadimos
         result = new Label();
         result.style.whiteSpace = WhiteSpace.Pre;
         result.style.backgroundColor = new StyleColor(new Color32(30, 30, 30, 255));
@@ -57,7 +57,7 @@ public class VisualCodeWindow : EditorWindow
         result.enableRichText = true;
         rootVisualElement.Add(result);
 
-        // Gracias a Execute actualizamos constantemente el metodo de ReadGraph para actualizar la ventana de nodos cada medio segundo
+        // Gracias a Execute actualizamos constantemente el método de ReadGraph para actualizar la ventana de nodos cada medio segundo
         rootVisualElement.schedule.Execute(() => ReadGraph(graphAsset)).Every(500);
     }
 
