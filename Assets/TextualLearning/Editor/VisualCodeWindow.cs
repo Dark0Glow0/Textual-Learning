@@ -38,6 +38,7 @@ public class VisualCodeWindow : EditorWindow
         graph.style.marginRight = 3;
         rootVisualElement.Add(graph); // y lo añadimos a nuestra ventana
 
+        // aqui agarramos nuestra variable result y le damos el estilo que tendra en la ventana y por ultimo lo añadimos
         result = new Label();
         result.style.whiteSpace = WhiteSpace.Pre;
         result.style.backgroundColor = new StyleColor(new Color32(30, 30, 30, 255));
@@ -54,14 +55,14 @@ public class VisualCodeWindow : EditorWindow
         result.enableRichText = true;
         rootVisualElement.Add(result);
 
-        Profiler.BeginSample("Textual Learning: de nodos a texto");
+        // Gracias a Execute actualizamos constantemente el metodo de ReadGraph para actualizar la ventana de nodos cada medio segundo
         rootVisualElement.schedule.Execute(() =>
         {
             Profiler.BeginSample("Textual Learning: de nodos a texto");
             ReadGraph(graphAsset);
             Profiler.EndSample();
 
-        }).Every(500); // actualiza el texto cada medio segundo
+        }).Every(500); 
     }
 
     private void ReadGraph(ScriptGraphAsset graphAsset) //creamos el metodo que le los nodos
@@ -136,7 +137,8 @@ public class VisualCodeWindow : EditorWindow
                 }
                 current = next;
             }
-             startMetodo += "    " +
+
+            startMetodo += "    " +
                 Paint("void", Blue) +
                 " " +
                 Paint(evenName.GetType().Name, Yellow) +
