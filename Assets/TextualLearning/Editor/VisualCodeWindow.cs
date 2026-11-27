@@ -20,7 +20,7 @@ public class VisualCodeWindow : EditorWindow
     private const string Green = "#B5CEA8";   // números
 
 
-    [MenuItem("Window/Textual Learning/Textual Nodes")] // Creamos La ruta que tendra la ventana
+    [MenuItem("Window/Textual Learning/Textual Window")] // Creamos La ruta que tendra la ventana
     static void ShowWindow() //Creamos la ventana
     {
         VisualCodeWindow ventana = GetWindow<VisualCodeWindow>(); //le devolvemos la ventana que abre para guardarla como una variable
@@ -55,59 +55,54 @@ public class VisualCodeWindow : EditorWindow
         result.enableRichText = true;
         rootVisualElement.Add(result);
 
-        // Gracias a Execute actualizamos constantemente el metodo de ReadGraph para actualizar la ventana de nodos cada medio segundo
-        rootVisualElement.schedule.Execute(() =>
-        {
-            Profiler.BeginSample("Textual Learning: de nodos a texto");
-            ReadGraph(graphAsset);
-            Profiler.EndSample();
-
-        }).Every(500); 
+        rootVisualElement.schedule.Execute(() => ReadGraph(graphAsset)).Every(500); // Gracias a Execute actualizamos constantemente el metodo de ReadGraph para actualizar la ventana de nodos cada medio segundo
     }
 
     private void ReadGraph(ScriptGraphAsset graphAsset) //creamos el metodo que le los nodos
     {
         string graphName = "";
-        if (graphAsset == null)
+        if (graphAsset == null) // preguntamos si graphAsset es nulo
         {
-            result.text = string.Empty;
-            result.style.display = DisplayStyle.None;
-            return;
+            result.text = string.Empty; // vaciamos result dejandolo sin texto
+            result.style.display = DisplayStyle.None; // quitamos la ventana donde se muestra el codigo
+            return; // y retornamos
         }
 
         graphName = graphAsset.name; // escribimos el nombre del grafo en la consola
 
         string startMetodo = "";
-        List<IUnit> eventList = new List<IUnit>();
+        List<IUnit> eventList = new List<IUnit>(); // lista donde guardaran los nodos de eventos que esten en el grafo
 
         foreach (var graphs in graphAsset.graph.units) // con graphAsset.graph.units leemos los nodos
         {
-            if (graphs is Start || graphs is Update)
+            if (graphs is Start || graphs is Update) // solo nos quedamos con los eventos de Start y Update
             {
                 eventList.Add(graphs);
             }
         }
 
 
-        foreach (var evenName in eventList)
+        foreach (var evenName in eventList) // recorremos cada evento y se arma su metodo
         {
             string conection = "";
             IUnit current = evenName;
-            int safety = 0;
+            int safety = 0; // Limite de seguridad para no crear un ciclo interminable
 
-            while (current != null && safety < 100)
+            while (current != null && safety < 100) // creamos un ciclo que recorrera las conexiones de los nodos
             {
                 safety++;
 
 
-                if (current is InvokeMember invoke)
+                if (current is InvokeMember invoke) // preguntamos si el nodo llama a un método (por ejemplo Debug.Log)
                 {
-                    string value = Paint("null", Blue);
+                    string value = Paint("null", Blue); // valor por defecto si es que no existe nada conectado
 
-                    foreach (var data in graphAsset.graph.valueConnections)
+                    foreach (var data in graphAsset.graph.valueConnections) // busca las conexiones de valor del grafo
                     {
-                        if (data.destination.unit == invoke && data.source.unit is Literal literal)
+                        if (data.destination.unit == invoke && data.source.unit is Literal literal) // nos quedamos con el que llega a este nodo leyendo su literal
                         {
+                            // texto: entre comillas | booleano: minúscula | número: sin comillas
+
                             if (literal.type == typeof(string))
                             {
                                 value = Paint("\"" + literal.value + "\"", Orange);
@@ -123,21 +118,22 @@ public class VisualCodeWindow : EditorWindow
                         }
                     }
 
-                    conection += "        " + Paint(invoke.member.targetType.Name, Teal) + "." + Paint(invoke.member.name, Yellow) + "(" + value + ");\n";
+                    conection += "        " + Paint(invoke.member.targetType.Name, Teal) + "." + Paint(invoke.member.name, Yellow) + "(" + value + ");\n"; // arma la línea de código: Tipo.Método(valor); y la suma a las anteriores
                 }
 
-                IUnit next = null;
+                IUnit next = null; // si no hay siguiente nodo, queda en null y el while termina
 
-                foreach (var flow in graphAsset.graph.controlConnections)
+                foreach (var flow in graphAsset.graph.controlConnections) // busca el cable de flujo que sale del nodo actual
                 {
-                    if (flow.source.unit == current)
+                    if (flow.source.unit == current) //pregunta si este cable sale del nodo actual
                     {
-                        next = flow.destination.unit;
+                        next = flow.destination.unit; // el destino del cable es el siguiente nodo
                     }
                 }
-                current = next;
+                current = next; // avanza al siguiente nodo
             }
 
+            // arma el método completo del evento: void Start() { líneas }
             startMetodo += "    " +
                 Paint("void", Blue) +
                 " " +
@@ -149,7 +145,7 @@ public class VisualCodeWindow : EditorWindow
             
         }
 
-
+        // une todas las piezas en el texto de la clase completa
         result.text = 
             Paint("using", Blue) +
             " " +
@@ -167,10 +163,11 @@ public class VisualCodeWindow : EditorWindow
             "{\n" +
             startMetodo +
             "}";
-        result.style.display = DisplayStyle.Flex;
+
+        result.style.display = DisplayStyle.Flex; // muestra el cuadro de código
     }
 
-    private string Paint(string text, string hex) // NUEVO
+    private string Paint(string text, string hex) 
     {
         return "<color=" + hex + ">" + text + "</color>";
     }
