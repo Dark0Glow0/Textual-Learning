@@ -6,7 +6,6 @@ using UnityEngine.UIElements;
 using System;
 using System.Globalization;
 using System.Collections.Generic;
-using UnityEngine.Profiling;
 
 public class VisualCodeWindow : EditorWindow
 {
@@ -20,7 +19,7 @@ public class VisualCodeWindow : EditorWindow
     private const string Green = "#B5CEA8";   // Números
         
 
-    [MenuItem("Window/Textual Learning/Textual Window")] // Creamos la ruta que tendrá la ventana
+    [MenuItem("Window/Textual Learning/Textual Nodes")] // Creamos la ruta que tendrá la ventana
     static void ShowWindow() //Creamos la ventana
     {
         VisualCodeWindow ventana = GetWindow<VisualCodeWindow>(); // Le devolvemos la ventana que abre para guardarla como una variable
@@ -33,7 +32,7 @@ public class VisualCodeWindow : EditorWindow
         graph.objectType = typeof(ScriptGraphAsset); // Aquí decimos que la variable tiene que ser de tipo ScriptGraphAsset que es un grafro
 
         // Con esto le dejamos un recado para que cuando lo cambie ejecute la acción dada
-        graph.RegisterValueChangedCallback(evt => {graphAsset = evt.newValue as ScriptGraphAsset; ReadGraph(graphAsset);});
+        graph.RegisterValueChangedCallback(evt => { graphAsset = evt.newValue as ScriptGraphAsset; ReadGraph(graphAsset); });
         graph.SetValueWithoutNotify(graphAsset);
         graph.style.marginTop = 7;
         graph.style.marginLeft = 3;
@@ -44,7 +43,7 @@ public class VisualCodeWindow : EditorWindow
         result = new Label();
         result.style.whiteSpace = WhiteSpace.Pre;
         result.style.backgroundColor = new StyleColor(new Color32(30, 30, 30, 255));
-        result.style.color = new StyleColor (new Color32(220, 220, 220, 255));
+        result.style.color = new StyleColor(new Color32(220, 220, 220, 255));
         result.style.marginTop = 2;
         result.style.paddingTop = 15;
         result.style.paddingBottom = 15;
